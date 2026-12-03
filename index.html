@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Gymkana Deportiva ODS - Agenda 2030</title>
+  <!-- Tailwind CSS para diseño responsivo y alto contraste en exteriores -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+
+    /* Animaciones suaves de entrada y marcador activo */
+    @keyframes fadeSlideUp {
+      0% { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes activePulse {
+      0%, 100% { transform: scale(1.08); }
+      50% { transform: scale(1.16); }
+    }
+
+    @keyframes shakeError {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    .animate-enter {
+      animation: fadeSlideUp 0.32s ease-out forwards;
+    }
+
+    .node-active {
+      animation: activePulse 1.4s infinite ease-in-out;
+    }
+
+    .animate-shake {
+      animation: shakeError 0.35s ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-amber-300 selection:text-slate-900">
+
+  <!-- =====================================================================
+       CABECERA FIJA DURANTE EL JUEGO (Equipo, Cronómetro y Tablero Visual)
+       ===================================================================== -->
+  <header id="game-header" class="hidden sticky top-0 z-30 bg-slate-950 text-white shadow-xl border-b-4 border-amber-400">
+    <div class="max-w-lg mx-auto px-4 py-3">
+      <!-- Fila superior: Equipo seleccionado y cronómetro MM:SS -->
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="header-team-badge" class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-amber-400 text-slate-950 font-black text-base shrink-0 shadow">
+            🏅
+          </span>
+          <div class="truncate">
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 leading-none">Equipo en pista</p>
+            <p id="header-team-name" class="font-black text-lg text-white truncate">Equipo 1</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 bg-slate-900 border-2 border-slate-700 px-3.5 py-1.5 rounded-xl shrink-0">
+          <span class="text-amber-400 text-base">⏱️</span>
+          <span id="header-timer" class="font-mono font-black text-xl tracking-wider text-amber-300">00:00</span>
+        </div>
+      </div>
+
+      <!-- Tablero Visual de Progreso (Casillas 1 a 5 + Meta) -->
+      <div class="bg-slate-900/95 rounded-2xl p-2.5 border border-slate-800">
+        <div class="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-2 px-1">
+          <span>Tablero ODS</span>
+          <span id="header-stage-status" class="text-amber-400">Etapa 1 de 5</span>
+        </div>
+        <div id="board-track" class="flex items-center justify-between px-0.5 py-0.5">
+          <!-- Generado dinámicamente por JS -->
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       CONTENEDOR PRINCIPAL DE PANTALLAS
+       ===================================================================== -->
+  <main class="flex-1 w-full max-w-lg mx-auto px-4 py-5 flex flex-col justify-center">
+
+    <!-- 1. PANTALLA DE INICIO: SELECCIÓN DIRECTA DE EQUIPO -->
+    <section id="screen-start" class="animate-enter bg-white rounded-3xl shadow-xl border-2 border-slate-200 p-6 sm:p-8">
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-slate-950 text-amber-400 text-4xl shadow-lg mb-4 border-4 border-amber-400">
+          🌍
+        </div>
+        <span class="inline-block bg-blue-100 text-blue-900 text-xs font-black uppercase tracking-widest px-3.5 py-1 rounded-full mb-2">
+          Agenda 2030 · TSEAS
+        </span>
+        <h1 class="text-3xl sm:text-4xl font-black text-slate-950 tracking-tight leading-tight">
+          GYMKANA DEPORTIVA ODS
+        </h1>
+        <p class="text-slate-700 font-semibold text-base mt-2 leading-snug">
+          Supera las 5 pruebas físicas, pide la contraseña al monitor y resuelve los retos sobre los Objetivos de Desarrollo Sostenible.
+        </p>
+      </div>
+
+      <!-- Instrucciones rápidas -->
+      <div class="bg-slate-100 rounded-2xl p-4 mb-6 space-y-2.5 border border-slate-200">
+        <div class="flex items-center gap-3 text-sm font-bold text-slate-900">
+          <span class="w-7 h-7 rounded-lg bg-slate-900 text-amber-400 flex items-center justify-center font-black shrink-0">1</span>
+          <span>Selecciona tu equipo para activar el cronómetro.</span>
+        </div>
+        <div class="flex items-center gap-3 text-sm font-bold text-slate-900">
+          <span class="w-7 h-7 rounded-lg bg-slate-900 text-amber-400 flex items-center justify-center font-black shrink-0">2</span>
+          <span>Completa la prueba física e introduce la contraseña.</span>
+        </div>
+        <div class="flex items-center gap-3 text-sm font-bold text-slate-900">
+          <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-black shrink-0">3</span>
+          <span>Acierta las 3 preguntas ODS de cada posta para avanzar.</span>
+        </div>
+      </div>
+
+      <!-- Botones grandes de selección de equipo -->
+      <div>
+        <p class="text-center text-xs font-black uppercase tracking-widest text-slate-500 mb-3">
+          Pulsa tu equipo para comenzar
+        </p>
+        <div id="team-buttons-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <button
+            type="button"
+            data-team="1"
+            class="team-select-btn py-5 px-5 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-black text-xl rounded-2xl shadow-lg shadow-blue-600/25 border-b-4 border-blue-900 flex items-center justify-between transition cursor-pointer"
+          >
+            <span class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-xl bg-white text-blue-700 flex items-center justify-center text-lg font-black">1</span>
+              <span>Equipo 1</span>
+            </span>
+            <span class="text-blue-200 text-lg">▶</span>
+          </button>
+
+          <button
+            type="button"
+            data-team="2"
+            class="team-select-btn py-5 px-5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-black text-xl rounded-2xl shadow-lg shadow-emerald-600/25 border-b-4 border-emerald-900 flex items-center justify-between transition cursor-pointer"
+          >
+            <span class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-xl bg-white text-emerald-700 flex items-center justify-center text-lg font-black">2</span>
+              <span>Equipo 2</span>
+            </span>
+            <span class="text-emerald-200 text-lg">▶</span>
+          </button>
+
+          <button
+            type="button"
+            data-team="3"
+            class="team-select-btn py-5 px-5 bg-amber-500 hover:bg-amber-600 active:scale-[0.98] text-slate-950 font-black text-xl rounded-2xl shadow-lg shadow-amber-500/25 border-b-4 border-amber-700 flex items-center justify-between transition cursor-pointer"
+          >
+            <span class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-xl bg-slate-950 text-amber-400 flex items-center justify-center text-lg font-black">3</span>
+              <span>Equipo 3</span>
+            </span>
+            <span class="text-slate-900 text-lg">▶</span>
+          </button>
+
+          <button
+            type="button"
+            data-team="4"
+            class="team-select-btn py-5 px-5 bg-rose-600 hover:bg-rose-700 active:scale-[0.98] text-white font-black text-xl rounded-2xl shadow-lg shadow-rose-600/25 border-b-4 border-rose-900 flex items-center justify-between transition cursor-pointer"
+          >
+            <span class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-xl bg-white text-rose-700 flex items-center justify-center text-lg font-black">4</span>
+              <span>Equipo 4</span>
+            </span>
+            <span class="text-rose-200 text-lg">▶</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. PANTALLA DE ETAPA (PRUEBA FÍSICA + CONTRASEÑA -> PREGUNTAS ODS) -->
+    <section id="screen-stage" class="hidden space-y-5">
+
+      <!-- TARJETA A: PRUEBA FÍSICA Y DESBLOQUEO CON CONTRASEÑA -->
+      <div id="card-physical" class="animate-enter bg-white rounded-3xl shadow-xl border-2 border-slate-200 overflow-hidden">
+        <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+          <span id="stage-pill" class="bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-widest px-3 py-1 rounded-full">
+            PRUEBA 1 DE 5
+          </span>
+          <span class="text-slate-300 font-bold text-xs uppercase tracking-wider">Fase 1 · Reto Físico</span>
+        </div>
+
+        <div class="p-6">
+          <div class="text-center mb-5">
+            <div id="physical-icon" class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-blue-50 border-2 border-blue-200 text-5xl mb-3 shadow-inner">
+              🏃
+            </div>
+            <h2 id="physical-title" class="text-2xl sm:text-3xl font-black text-slate-950 leading-tight">
+              Relevos ODS: imagen y nombre
+            </h2>
+          </div>
+
+          <div class="bg-slate-100 rounded-2xl p-4 border-2 border-slate-200 mb-6">
+            <p class="text-xs font-black uppercase tracking-wider text-slate-500 mb-1">Objetivo de la posta:</p>
+            <p id="physical-desc" class="text-slate-900 font-semibold text-base leading-relaxed">
+              Carrera de relevos en la que cada participante debe correr hasta la zona de tarjetas y emparejar correctamente cada icono oficial de los ODS con su denominación exacta.
+            </p>
+          </div>
+
+          <!-- Formulario de contraseña para desbloquear el cuestionario -->
+          <div id="password-box" class="bg-amber-50 rounded-2xl p-4 sm:p-5 border-2 border-amber-300">
+            <form id="password-form" class="space-y-3">
+              <div>
+                <label for="stage-password-input" class="block text-xs font-black uppercase tracking-wider text-amber-950 mb-1.5">
+                  🔐 Contraseña de validación (<span id="password-team-hint" class="underline">Equipo 1</span>)
+                </label>
+                <input
+                  type="text"
+                  id="stage-password-input"
+                  autocomplete="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  placeholder="Escribe la palabra clave..."
+                  class="w-full px-4 py-3.5 text-lg font-extrabold text-slate-950 bg-white border-2 border-amber-400 rounded-xl focus:outline-none focus:border-slate-950 transition"
+                />
+              </div>
+
+              <p id="password-error" class="hidden text-red-700 bg-red-100 border border-red-300 rounded-xl px-3 py-2 font-extrabold text-sm">
+                ❌ Contraseña incorrecta para este equipo. Revisa la palabra con el profesor/monitor.
+              </p>
+
+              <button
+                type="submit"
+                class="w-full py-4 px-5 bg-slate-950 hover:bg-slate-800 active:scale-[0.98] text-amber-400 font-black text-lg rounded-xl shadow-md border-b-4 border-slate-700 transition cursor-pointer"
+              >
+                🔓 VALIDAR CONTRASEÑA
+              </button>
+            </form>
+          </div>
+
+          <!-- Estado cuando ya está desbloqueada la contraseña -->
+          <div id="password-unlocked-banner" class="hidden bg-emerald-100 border-2 border-emerald-400 rounded-2xl p-3.5 text-center">
+            <p class="text-emerald-950 font-black text-sm">
+              ✅ Prueba física validada. Responde ahora las 3 preguntas ODS de abajo.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- TARJETA B: CUESTIONARIO ODS (3 PREGUNTAS TIPO TEST CON 4 OPCIONES) -->
+      <div id="card-quiz" class="hidden animate-enter bg-white rounded-3xl shadow-xl border-2 border-slate-200 overflow-hidden">
+        <div class="bg-blue-700 text-white px-5 py-4 flex items-center justify-between">
+          <span id="quiz-stage-pill" class="bg-white text-blue-900 font-black text-xs uppercase tracking-widest px-3 py-1 rounded-full">
+            CUESTIONARIO ODS · ETAPA 1
+          </span>
+          <span class="text-blue-100 font-bold text-xs uppercase tracking-wider">Fase 2 · Trivial</span>
+        </div>
+
+        <div class="p-5 sm:p-6">
+          <div class="mb-5">
+            <h3 class="text-xl font-black text-slate-950">Preguntas sobre los ODS</h3>
+            <p class="text-sm font-semibold text-slate-600 mt-0.5">
+              Marca una opción en cada pregunta. Debes acertar las 3 para avanzar en el tablero.
+            </p>
+          </div>
+
+          <!-- Alerta de feedback al comprobar -->
+          <div id="quiz-feedback" class="hidden mb-5 p-4 rounded-2xl border-2 font-extrabold text-sm leading-snug">
+          </div>
+
+          <!-- Contenedor dinámico de las 3 preguntas -->
+          <div id="questions-container" class="space-y-6">
+            <!-- Rellenado por JS -->
+          </div>
+
+          <!-- Botones de comprobación y avance -->
+          <div class="mt-7 space-y-3">
+            <button
+              id="btn-check-answers"
+              type="button"
+              class="w-full py-4 px-6 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-black text-lg rounded-2xl shadow-lg shadow-blue-600/30 border-b-4 border-blue-900 transition cursor-pointer"
+            >
+              🔍 COMPROBAR RESPUESTAS
+            </button>
+
+            <button
+              id="btn-next-stage"
+              type="button"
+              class="hidden w-full py-4 px-6 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-black text-xl rounded-2xl shadow-lg shadow-emerald-600/30 border-b-4 border-emerald-900 transition cursor-pointer"
+            >
+              ➡️ AVANZAR A LA SIGUIENTE PRUEBA
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 3. PANTALLA FINAL: TROFEO, EQUIPO, TIEMPO Y RESUMEN -->
+    <section id="screen-finish" class="hidden animate-enter bg-white rounded-3xl shadow-2xl border-4 border-amber-400 overflow-hidden">
+      <div class="bg-slate-950 text-white p-6 text-center">
+        <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-amber-400 text-slate-950 text-5xl mb-3 shadow-lg border-4 border-white">
+          🏆
+        </div>
+        <p class="text-amber-400 font-black text-xs uppercase tracking-widest">¡Objetivo Cumplido!</p>
+        <h2 class="text-3xl font-black tracking-tight mt-1">GYMKANA COMPLETADA</h2>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <!-- Equipo y tiempo total -->
+        <div class="bg-slate-100 rounded-2xl p-4 border-2 border-slate-200 text-center space-y-3">
+          <div>
+            <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Equipo</p>
+            <p id="finish-team-name" class="text-3xl font-black text-slate-950">Equipo 1</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 pt-3 border-t border-slate-300">
+            <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs">
+              <p class="text-[11px] font-extrabold uppercase text-slate-500">Tiempo Total</p>
+              <p id="finish-time" class="text-2xl sm:text-3xl font-mono font-black text-blue-700 mt-0.5">00:00</p>
+            </div>
+            <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs">
+              <p class="text-[11px] font-extrabold uppercase text-slate-500">Etapas ODS</p>
+              <p class="text-2xl sm:text-3xl font-black text-emerald-600 mt-0.5">5 / 5 ✅</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Resumen de las 5 etapas completadas -->
+        <div class="bg-white rounded-2xl border-2 border-slate-200 p-4">
+          <p class="text-xs font-black uppercase tracking-wider text-slate-500 mb-3">
+            Resumen de pruebas completadas:
+          </p>
+          <ul id="finish-summary-list" class="space-y-2.5 text-sm">
+            <!-- Rellenado dinámicamente -->
+          </ul>
+        </div>
+
+        <!-- Aviso para enseñar al profesor -->
+        <div class="bg-amber-100 border-2 border-amber-400 rounded-2xl p-4 text-center">
+          <p class="text-amber-950 font-black text-sm">
+            📣 Enseña esta pantalla al profesor/organizador para registrar vuestro tiempo oficial.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =====================================================================
+       PIE DE PÁGINA CON BOTÓN PEQUEÑO PARA REINICIAR PARTIDA
+       ===================================================================== -->
+  <footer class="w-full max-w-lg mx-auto px-4 pb-6 pt-2 text-center">
+    <button
+      id="btn-reset-trigger"
+      type="button"
+      class="text-xs font-bold text-slate-500 hover:text-red-600 underline underline-offset-4 py-2 px-3 rounded-lg transition cursor-pointer"
+    >
+      Reiniciar partida
+    </button>
+  </footer>
+
+  <!-- =====================================================================
+       MODAL DE CONFIRMACIÓN DE REINICIO (Sin usar confirm() nativo)
+       ===================================================================== -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-2 border-slate-200 animate-enter">
+      <h3 class="text-xl font-black text-slate-950 mb-2">¿Reiniciar la gymkana?</h3>
+      <p class="text-sm font-semibold text-slate-600 mb-6">
+        Se borrará todo el progreso guardado y el cronómetro volverá a cero.
+      </p>
+      <div class="grid grid-cols-2 gap-3">
+        <button
+          id="btn-reset-cancel"
+          type="button"
+          class="py-3.5 px-4 bg-slate-200 hover:bg-slate-300 text-slate-900 font-extrabold rounded-xl transition cursor-pointer"
+        >
+          Cancelar
+        </button>
+        <button
+          id="btn-reset-confirm"
+          type="button"
+          class="py-3.5 px-4 bg-red-600 hover:bg-red-700 text-white font-extrabold rounded-xl transition cursor-pointer"
+        >
+          Sí, reiniciar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       DATOS Y MOTOR DE LA GYMKANA (JAVASCRIPT)
+       ===================================================================== -->
+  <script>
+    /**
+     * Contraseñas exactas por equipo (1 a 4) y por etapa (índices 0 a 4)
+     * Ordenadas según el nuevo orden de pruebas:
+     * 1. Relevos ODS | 2. Canastas | 3. Voleibol | 4. Mesa humana | 5. Frisbee
+     */
+    const PASSWORDS_BY_TEAM = {
+      1: ["arbol", "avion", "zapato", "libro", "reloj"],
+      2: ["coche", "perro", "gato", "pelota", "puerta"],
+      3: ["nube", "sol", "luna", "estrella", "llave"],
+      4: ["playa", "rio", "monte", "bosque", "barco"]
+    };
+
+    /**
+     * Definición de las 5 etapas: Prueba física + 3 preguntas ODS (4 opciones cada una)
+     */
+    const ETAPAS = [
+      {
+        numero: 1,
+        icono: "🏃",
+        titulo: "Relevos ODS: imagen y nombre",
+        descripcion: "Carrera de relevos en la que cada participante debe correr hasta la zona de tarjetas y emparejar correctamente cada icono oficial de los ODS con su denominación exacta.",
+        preguntas: [
+          {
+            texto: "¿En qué párrafo de la Declaración de la Agenda 2030 se reconoce explícitamente al deporte como un facilitador importante del desarrollo sostenible?",
+            opciones: [
+              "Párrafo 37",
+              "Párrafo 17",
+              "Párrafo 21",
+              "Párrafo 45"
+            ],
+            correcta: 0
+          },
+          {
+            texto: "Según el principio rector 'No dejar a nadie atrás' de la Agenda 2030, ¿a quiénes debe llegar primero cualquier avance económico, social o ambiental?",
+            opciones: [
+              "A los colectivos más vulnerables (discapacidad, infancia, mayores, minorías y riesgo de exclusión)",
+              "A los sectores económicos con mayor capacidad de innovación tecnológica",
+              "A las áreas metropolitanas con mayor densidad de población",
+              "A los Estados miembros con mayor índice de crecimiento industrial"
+            ],
+            correcta: 0
+          },
+          {
+            texto: "¿Con qué ODS específico se relaciona directamente la organización de eventos deportivos ecológicos tipo 'plogging' y la minimización de la huella de carbono al aire libre?",
+            opciones: [
+              "ODS 13: Acción por el clima",
+              "ODS 12: Producción y consumo responsables",
+              "ODS 15: Vida de ecosistemas terrestres",
+              "ODS 7: Energía asequible y no contaminante"
+            ],
+            correcta: 0
+          }
+        ]
+      },
+      {
+        numero: 2,
+        icono: "🏀",
+        titulo: "Encestar 4 canastas seguidas",
+        descripcion: "Todo el equipo debe coordinarse en la canasta asignada hasta lograr encestar 4 tiros consecutivos sin fallar entre medias.",
+        preguntas: [
+          {
+            texto: "¿Cuántas metas específicas y cuántos indicadores medibles desglosan los 17 Objetivos de Desarrollo Sostenible en la Agenda 2030?",
+            opciones: [
+              "169 metas y más de 230 indicadores",
+              "150 metas y 193 indicadores",
+              "170 metas y 200 indicadores",
+              "169 metas y 193 indicadores"
+            ],
+            correcta: 0
+          },
+          {
+            texto: "¿Qué rasgo diferenciador clave tienen los ODS frente a los anteriores Objetivos de Desarrollo del Milenio (ODM 2000-2015)?",
+            opciones: [
+              "Tienen carácter universal y comprometen por igual a países desarrollados y en desarrollo",
+              "Se centran exclusivamente en reducir la pobreza extrema en países en vías de desarrollo",
+              "Son jurídicamente vinculantes bajo sanción económica de la ONU",
+              "Están dirigidos únicamente a gobiernos nacionales sin implicar al sector privado ni educativo"
+            ],
+            correcta: 0
+          },
+          {
+            texto: "¿Qué informe internacional de 1987 acuñó por primera vez el concepto de 'desarrollo sostenible'?",
+            opciones: [
+              "Informe Brundtland",
+              "Programa 21 de Río de Janeiro",
+              "Declaración del Milenio",
+              "Resolución Río+20"
+            ],
+            correcta: 0
+          }
+        ]
+      },
+      {
+        numero: 3,
+        icono: "🏐",
+        titulo: "Cruzar la cancha de voleibol",
+        descripcion: "Cruzar la cancha de lado a lado sin que el balón caiga al suelo, realizando toques de dedos orientados uno enfrente del otro. Una misma persona no puede tocar el balón dos veces seguidas.",
+        preguntas: [
+          {
+            texto: "¿En qué fecha aprobó formalmente la Asamblea General de la ONU la resolución 'Transformar nuestro mundo: la Agenda 2030 para el Desarrollo Sostenible'?",
+            opciones: [
+              "25 de septiembre de 2015",
+              "1 de enero de 2016",
+              "12 de junio de 2012",
+              "10 de diciembre de 2015"
+            ],
+            correcta: 0
+          },
+          {
+            texto: "Dentro de las llamadas '5 P' de la sostenibilidad en la Agenda 2030, ¿qué ODS abarca el eje 'Planeta'?",
+            opciones: [
+              "ODS 6, 12, 13, 14 y 15",
+              "ODS 7, 8, 9, 10 y 11",
+              "ODS 1, 2, 3, 4 y 5",
+              "ODS 11, 13, 14, 15 y 17"
+            ],
+            correcta: 0
+          },
+          {
+            texto: "En el esquema de las '5 P', ¿a qué eje pertenecen los ODS 7 al 11 (energía limpia, empleo digno, innovación, reducción de desigualdades y ciudades sostenibles)?",
+            opciones: [
+              "Prosperidad",
+              "Planeta",
+              "Personas",
+              "Alianzas"
+            ],
+            correcta: 0
+          }
+        ]
+      },
+      {
+        numero: 4,
+        icono: "🤸",
+        titulo: "Mesa humana (10 segundos)",
+        descripcion: "Construir entre los miembros del equipo una mesa humana estable sin apoyos externos y mantener la posición durante al menos 10 segundos seguidos.",
+        preguntas: [
+          {
+            texto: "En la aplicación práctica al ámbito TSEAS, ¿a qué ODS corresponde la reducción de plásticos de un solo uso en eventos, el reciclaje de material deportivo y la economía circular?",
+            opciones: [
+              "ODS 12: Producción y consumo responsables",
+              "ODS 13: Acción por el clima",
+              "ODS 11: Ciudades y comunidades sostenibles",
+              "ODS 9: Industria, innovación e infraestructura"
+            ],
+            correcta: 0
+          },
+          {
+            texto: "¿Qué dos ODS se vinculan directamente en el perfil profesional TSEAS con la educación en valores, el juego cooperativo, la resolución pacífica de conflictos y el fair play?",
+            opciones: [
+              "ODS 4 (Educación de calidad) y ODS 16 (Paz, justicia e instituciones sólidas)",
+              "ODS 3 (Salud y bienestar) y ODS 10 (Reducción de las desigualdades)",
+              "ODS 5 (Igualdad de género) y ODS 17 (Alianzas para lograr los objetivos)",
+              "ODS 8 (Trabajo decente) y ODS 11 (Ciudades y comunidades sostenibles)"
+            ],
+            correcta: 0
+          },
+          {
+            texto: "¿Qué ODS persigue construir infraestructuras resilientes y en TSEAS se aplica al diseño de instalaciones deportivas accesibles y la digitalización sostenible?",
+            opciones: [
+              "ODS 9: Industria, innovación e infraestructura",
+              "ODS 11: Ciudades y comunidades sostenibles",
+              "ODS 7: Energía asequible y no contaminante",
+              "ODS 8: Trabajo decente y crecimiento económico"
+            ],
+            correcta: 0
+          }
+        ]
+      },
+      {
+        numero: 5,
+        icono: "🥏",
+        titulo: "Derribar botellas con frisbee",
+        descripcion: "Lanzar el frisbee desde la línea marcada por turnos hasta conseguir derribar todas las botellas colocadas en la zona objetivo.",
+        preguntas: [
+          {
+            texto: "¿Qué par de ODS se asocian en la intervención TSEAS con el trabajo en red comunitario entre clubes, ayuntamientos, centros educativos y la generación de empleo digno en el sector?",
+            opciones: [
+              "ODS 8 y ODS 17",
+              "ODS 10 y ODS 16",
+              "ODS 9 y ODS 11",
+              "ODS 1 y ODS 8"
+            ],
+            correcta: 0
+          },
+          {
+            texto: "¿Cuál de los siguientes ODS NO forma parte del eje 'Personas' (ODS 1 al 5) dentro de las 5 P de la sostenibilidad?",
+            opciones: [
+              "ODS 6: Agua limpia y saneamiento",
+              "ODS 2: Hambre cero",
+              "ODS 4: Educación de calidad",
+              "ODS 5: Igualdad de género"
+            ],
+            correcta: 0
+          },
+          {
+            texto: "Además de la tolerancia y el respeto, ¿qué contribuciones específicas del deporte destaca el párrafo 37 de la Agenda 2030?",
+            opciones: [
+              "Empoderamiento de mujeres y jóvenes, y objetivos de salud, educación e inclusión social",
+              "Reducción de emisiones industriales y transición hacia energías renovables",
+              "Regulación financiera internacional y creación de empleo tecnológico",
+              "Conservación de ecosistemas marinos y gestión hídrica urbana"
+            ],
+            correcta: 0
+          }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = "gymkana_ods_tseas_v1";
+
+    // Estado persistente de la aplicación
+    let state = {
+      screen: "start",             // "start" | "stage" | "finish"
+      teamNumber: null,            // 1, 2, 3 o 4
+      startTime: null,             // timestamp ms
+      endTime: null,               // timestamp ms
+      currentStageIndex: 0,        // 0 a 4
+      passwordUnlocked: false,     // si ya introdujo la contraseña de la etapa actual
+      optionOrders: [],            // orden barajado de opciones por pregunta para que no sea siempre la primera visualmente
+      selectedAnswers: [null, null, null], // índice visual seleccionado (0..3) para cada pregunta
+      validatedStates: [null, null, null], // null | true (acertada) | false (fallada)
+      quizPassed: false            // true cuando las 3 preguntas están acertadas
+    };
+
+    let timerInterval = null;
+
+    // Referencias DOM
+    const els = {
+      header: document.getElementById("game-header"),
+      headerTeamBadge: document.getElementById("header-team-badge"),
+      headerTeamName: document.getElementById("header-team-name"),
+      headerTimer: document.getElementById("header-timer"),
+      headerStageStatus: document.getElementById("header-stage-status"),
+      boardTrack: document.getElementById("board-track"),
+
+      screenStart: document.getElementById("screen-start"),
+      teamButtons: document.querySelectorAll(".team-select-btn"),
+
+      screenStage: document.getElementById("screen-stage"),
+      cardPhysical: document.getElementById("card-physical"),
+      stagePill: document.getElementById("stage-pill"),
+      physicalIcon: document.getElementById("physical-icon"),
+      physicalTitle: document.getElementById("physical-title"),
+      physicalDesc: document.getElementById("physical-desc"),
+      passwordBox: document.getElementById("password-box"),
+      passwordForm: document.getElementById("password-form"),
+      passwordTeamHint: document.getElementById("password-team-hint"),
+      stagePasswordInput: document.getElementById("stage-password-input"),
+      passwordError: document.getElementById("password-error"),
+      passwordUnlockedBanner: document.getElementById("password-unlocked-banner"),
+
+      cardQuiz: document.getElementById("card-quiz"),
+      quizStagePill: document.getElementById("quiz-stage-pill"),
+      quizFeedback: document.getElementById("quiz-feedback"),
+      questionsContainer: document.getElementById("questions-container"),
+      btnCheckAnswers: document.getElementById("btn-check-answers"),
+      btnNextStage: document.getElementById("btn-next-stage"),
+
+      screenFinish: document.getElementById("screen-finish"),
+      finishTeamName: document.getElementById("finish-team-name"),
+      finishTime: document.getElementById("finish-time"),
+      finishSummaryList: document.getElementById("finish-summary-list"),
+
+      btnResetTrigger: document.getElementById("btn-reset-trigger"),
+      resetModal: document.getElementById("reset-modal"),
+      btnResetCancel: document.getElementById("btn-reset-cancel"),
+      btnResetConfirm: document.getElementById("btn-reset-confirm")
+    };
+
+    /**
+     * Normaliza cadenas para comparar contraseñas sin importar mayúsculas,
+     * espacios laterales ni tildes/diacríticos.
+     */
+    function normalizeText(str) {
+      return (str || "")
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
+    /**
+     * Genera un orden barajado [0,1,2,3] para las 3 preguntas de una etapa
+     * manteniendo intacta la referencia a la opción correcta original (índice 0).
+     */
+    function createShuffledOrders() {
+      const orders = [];
+      for (let q = 0; q < 3; q++) {
+        const arr = [0, 1, 2, 3];
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        orders.push(arr);
+      }
+      return orders;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn("No se pudo guardar en localStorage:", err);
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object" && parsed.screen) {
+            state = { ...state, ...parsed };
+          }
+        }
+      } catch (err) {
+        console.warn("Error cargando localStorage:", err);
+      }
+    }
+
+    function formatMMSS(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function updateTimer() {
+      if (!state.startTime) {
+        els.headerTimer.textContent = "00:00";
+        return;
+      }
+      const endRef = state.endTime ? state.endTime : Date.now();
+      els.headerTimer.textContent = formatMMSS(endRef - state.startTime);
+    }
+
+    function startTimerLoop() {
+      stopTimerLoop();
+      updateTimer();
+      timerInterval = setInterval(updateTimer, 500);
+    }
+
+    function stopTimerLoop() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    /**
+     * Renderiza el tablero superior de 5 casillas (1..5) + Meta
+     */
+    function renderBoard() {
+      const totalStages = ETAPAS.length;
+      let completedCount = state.currentStageIndex;
+      if (state.screen === "finish") {
+        completedCount = totalStages;
+      } else if (state.quizPassed) {
+        completedCount = state.currentStageIndex + 1;
+      }
+
+      els.headerStageStatus.textContent =
+        state.screen === "finish"
+          ? "¡Meta alcanzada!"
+          : `Etapa ${Math.min(state.currentStageIndex + 1, totalStages)} de ${totalStages}`;
+
+      let html = "";
+      for (let i = 0; i <= totalStages; i++) {
+        const isGoal = i === totalStages;
+        const isDone = i < completedCount;
+        const isCurrent = i === completedCount;
+
+        if (i > 0) {
+          const connectorDone = i <= completedCount;
+          html += `<div class="flex-1 h-1.5 mx-0.5 rounded-full transition-all duration-300 ${
+            connectorDone ? "bg-emerald-500" : "bg-slate-700"
+          }"></div>`;
+        }
+
+        let nodeStyle = "bg-slate-800 text-slate-400 border-slate-600";
+        let label = isGoal ? "🏁" : `${i + 1}`;
+
+        if (isCurrent) {
+          nodeStyle = "bg-amber-400 text-slate-950 border-white ring-4 ring-amber-400/30 node-active";
+          label = isGoal ? "🏆" : `${i + 1}`;
+        } else if (isDone) {
+          nodeStyle = "bg-emerald-500 text-white border-emerald-200";
+          label = "✓";
+        }
+
+        html += `
+          <div class="flex flex-col items-center shrink-0">
+            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full border-2 flex items-center justify-center font-black text-xs sm:text-sm transition-all ${nodeStyle}">
+              ${label}
+            </div>
+          </div>
+        `;
+      }
+
+      els.boardTrack.innerHTML = html;
+    }
+
+    /**
+     * Renderiza las 3 preguntas de la etapa actual con radio buttons táctiles
+     */
+    function renderQuiz() {
+      const etapa = ETAPAS[state.currentStageIndex];
+      if (!state.optionOrders || state.optionOrders.length !== 3) {
+        state.optionOrders = createShuffledOrders();
+        saveState();
+      }
+
+      els.questionsContainer.innerHTML = "";
+
+      etapa.preguntas.forEach((pregunta, qIdx) => {
+        const order = state.optionOrders[qIdx];
+        const selectedVisualIdx = state.selectedAnswers[qIdx];
+        const validationResult = state.validatedStates[qIdx]; // null | true | false
+
+        const card = document.createElement("div");
+        let cardClasses = "p-4 rounded-2xl border-2 transition-colors ";
+        if (validationResult === true) {
+          cardClasses += "border-emerald-500 bg-emerald-50/70";
+        } else if (validationResult === false) {
+          cardClasses += "border-red-500 bg-red-50/70";
+        } else {
+          cardClasses += "border-slate-200 bg-slate-50";
+        }
+        card.className = cardClasses;
+
+        // Etiqueta superior si ya se comprobó esta pregunta
+        let statusBadge = "";
+        if (validationResult === true) {
+          statusBadge = `<span class="inline-block text-xs font-black text-emerald-900 bg-emerald-200 px-2.5 py-0.5 rounded-full mb-2">✅ Correcta</span>`;
+        } else if (validationResult === false) {
+          statusBadge = `<span class="inline-block text-xs font-black text-red-900 bg-red-200 px-2.5 py-0.5 rounded-full mb-2">❌ Incorrecta — elige otra opción</span>`;
+        }
+
+        const headerDiv = document.createElement("div");
+        headerDiv.innerHTML = `
+          ${statusBadge}
+          <p class="font-extrabold text-slate-950 text-base leading-snug mb-3.5">
+            ${qIdx + 1}. ${pregunta.texto}
+          </p>
+        `;
+        card.appendChild(headerDiv);
+
+        const optionsList = document.createElement("div");
+        optionsList.className = "space-y-2.5";
+
+        order.forEach((originalOptIdx, visualOptIdx) => {
+          const optionText = pregunta.opciones[originalOptIdx];
+          const isChecked = selectedVisualIdx === visualOptIdx;
+          const radioId = `q_${state.currentStageIndex}_${qIdx}_${visualOptIdx}`;
+
+          const label = document.createElement("label");
+          label.setAttribute("for", radioId);
+
+          let labelStyle = "bg-white border-slate-300 text-slate-900 hover:border-blue-500";
+          if (isChecked) {
+            if (validationResult === true) {
+              labelStyle = "bg-emerald-600 border-emerald-700 text-white shadow-sm";
+            } else if (validationResult === false) {
+              labelStyle = "bg-red-600 border-red-700 text-white shadow-sm";
+            } else {
+              labelStyle = "bg-blue-600 border-blue-700 text-white shadow-sm";
+            }
+          }
+
+          label.className = `flex items-start gap-3 p-3.5 rounded-xl border-2 font-bold text-sm sm:text-base transition active:scale-[0.99] ${
+            state.quizPassed ? "cursor-default" : "cursor-pointer"
+          } ${labelStyle}`;
+
+          const radioInput = document.createElement("input");
+          radioInput.type = "radio";
+          radioInput.id = radioId;
+          radioInput.name = `question_${state.currentStageIndex}_${qIdx}`;
+          radioInput.value = String(visualOptIdx);
+          radioInput.checked = isChecked;
+          radioInput.disabled = state.quizPassed;
+          radioInput.className = "mt-1 w-5 h-5 accent-amber-400 shrink-0 cursor-pointer";
+
+          radioInput.addEventListener("change", () => {
+            if (state.quizPassed) return;
+            state.selectedAnswers[qIdx] = visualOptIdx;
+            // Limpiar el estado rojo de esa pregunta al cambiar selección para que pueda volver a comprobar
+            if (state.validatedStates[qIdx] === false) {
+              state.validatedStates[qIdx] = null;
+            }
+            saveState();
+            renderQuiz();
+          });
+
+          const textSpan = document.createElement("span");
+          textSpan.className = "leading-snug select-none";
+          textSpan.textContent = optionText;
+
+          label.appendChild(radioInput);
+          label.appendChild(textSpan);
+          optionsList.appendChild(label);
+        });
+
+        card.appendChild(optionsList);
+        els.questionsContainer.appendChild(card);
+      });
+    }
+
+    /**
+     * Comprueba las 3 respuestas seleccionadas
+     */
+    function handleCheckAnswers() {
+      const etapa = ETAPAS[state.currentStageIndex];
+
+      // Comprobar si falta alguna por responder
+      const unanswered = state.selectedAnswers.filter((v) => v === null).length;
+      if (unanswered > 0) {
+        els.quizFeedback.className =
+          "mb-5 p-4 rounded-2xl border-2 border-amber-400 bg-amber-100 text-amber-950 font-extrabold text-sm";
+        els.quizFeedback.textContent = `⚠️ Faltan ${unanswered} pregunta(s) por marcar. Selecciona una respuesta en cada una antes de comprobar.`;
+        els.quizFeedback.classList.remove("hidden");
+        els.quizFeedback.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        return;
+      }
+
+      let allCorrect = true;
+      let correctCount = 0;
+
+      etapa.preguntas.forEach((pregunta, qIdx) => {
+        const visualIdx = state.selectedAnswers[qIdx];
+        const originalIdx = state.optionOrders[qIdx][visualIdx];
+        const isRight = originalIdx === pregunta.correcta;
+
+        state.validatedStates[qIdx] = isRight;
+        if (isRight) {
+          correctCount++;
+        } else {
+          allCorrect = false;
+        }
+      });
+
+      if (allCorrect) {
+        state.quizPassed = true;
+        saveState();
+        renderQuiz();
+        renderBoard();
+
+        els.quizFeedback.className =
+          "mb-5 p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-100 text-emerald-950 font-black text-sm";
+        els.quizFeedback.textContent =
+          "🎉 ¡Enhorabuena! Habéis acertado las 3 preguntas ODS. Vuestra ficha avanza en el tablero.";
+        els.quizFeedback.classList.remove("hidden");
+
+        els.btnCheckAnswers.classList.add("hidden");
+        els.btnNextStage.textContent =
+          state.currentStageIndex === ETAPAS.length - 1
+            ? "🏆 FINALIZAR GYMKANA"
+            : "➡️ AVANZAR A LA SIGUIENTE PRUEBA";
+        els.btnNextStage.classList.remove("hidden");
+        els.btnNextStage.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      } else {
+        saveState();
+        renderQuiz();
+
+        const failedCount = 3 - correctCount;
+        els.quizFeedback.className =
+          "mb-5 p-4 rounded-2xl border-2 border-red-500 bg-red-100 text-red-950 font-extrabold text-sm";
+        els.quizFeedback.textContent = `❌ Habéis acertado ${correctCount} de 3. Revisad ${
+          failedCount === 1 ? "la pregunta marcada en rojo" : "las preguntas marcadas en rojo"
+        }, elegid otra respuesta y volved a comprobar.`;
+        els.quizFeedback.classList.remove("hidden");
+        els.quizFeedback.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    /**
+     * Pasa a la siguiente etapa o finaliza la gymkana
+     */
+    function handleNextStage() {
+      if (state.currentStageIndex < ETAPAS.length - 1) {
+        state.currentStageIndex++;
+        state.passwordUnlocked = false;
+        state.optionOrders = createShuffledOrders();
+        state.selectedAnswers = [null, null, null];
+        state.validatedStates = [null, null, null];
+        state.quizPassed = false;
+        saveState();
+        renderApp();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        state.screen = "finish";
+        state.endTime = Date.now();
+        saveState();
+        stopTimerLoop();
+        renderApp();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    /**
+     * Renderizado principal de la interfaz
+     */
+    function renderApp() {
+      els.screenStart.classList.add("hidden");
+      els.screenStage.classList.add("hidden");
+      els.screenFinish.classList.add("hidden");
+
+      if (state.screen === "start") {
+        els.header.classList.add("hidden");
+        els.screenStart.classList.remove("hidden");
+        stopTimerLoop();
+        return;
+      }
+
+      // Cabecera visible en juego y pantalla final
+      els.header.classList.remove("hidden");
+      els.headerTeamBadge.textContent = `E${state.teamNumber}`;
+      els.headerTeamName.textContent = `Equipo ${state.teamNumber}`;
+      renderBoard();
+      updateTimer();
+
+      if (state.screen === "stage") {
+        startTimerLoop();
+        els.screenStage.classList.remove("hidden");
+
+        const etapa = ETAPAS[state.currentStageIndex];
+        els.stagePill.textContent = `PRUEBA ${etapa.numero} DE ${ETAPAS.length}`;
+        els.physicalIcon.textContent = etapa.icono;
+        els.physicalTitle.textContent = etapa.titulo;
+        els.physicalDesc.textContent = etapa.descripcion;
+        els.passwordTeamHint.textContent = `Equipo ${state.teamNumber}`;
+
+        if (!state.passwordUnlocked) {
+          els.passwordBox.classList.remove("hidden");
+          els.passwordUnlockedBanner.classList.add("hidden");
+          els.cardQuiz.classList.add("hidden");
+          els.stagePasswordInput.value = "";
+          els.passwordError.classList.add("hidden");
+        } else {
+          els.passwordBox.classList.add("hidden");
+          els.passwordUnlockedBanner.classList.remove("hidden");
+          els.cardQuiz.classList.remove("hidden");
+          els.quizStagePill.textContent = `CUESTIONARIO ODS · ETAPA ${etapa.numero}`;
+
+          renderQuiz();
+
+          if (state.quizPassed) {
+            els.quizFeedback.className =
+              "mb-5 p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-100 text-emerald-950 font-black text-sm";
+            els.quizFeedback.textContent =
+              "🎉 ¡Enhorabuena! Habéis acertado las 3 preguntas ODS. Ya podéis avanzar.";
+            els.quizFeedback.classList.remove("hidden");
+            els.btnCheckAnswers.classList.add("hidden");
+            els.btnNextStage.textContent =
+              state.currentStageIndex === ETAPAS.length - 1
+                ? "🏆 FINALIZAR GYMKANA"
+                : "➡️ AVANZAR A LA SIGUIENTE PRUEBA";
+            els.btnNextStage.classList.remove("hidden");
+          } else {
+            els.quizFeedback.classList.add("hidden");
+            els.btnCheckAnswers.classList.remove("hidden");
+            els.btnNextStage.classList.add("hidden");
+          }
+        }
+      } else if (state.screen === "finish") {
+        stopTimerLoop();
+        els.screenFinish.classList.remove("hidden");
+
+        const totalMs = (state.endTime || Date.now()) - (state.startTime || Date.now());
+        els.finishTeamName.textContent = `Equipo ${state.teamNumber}`;
+        els.finishTime.textContent = formatMMSS(totalMs);
+
+        // Resumen de las 5 etapas
+        els.finishSummaryList.innerHTML = ETAPAS.map(
+          (et) => `
+            <li class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
+              <span class="font-bold text-slate-900 flex items-center gap-2">
+                <span>${et.icono}</span>
+                <span>${et.numero}. ${et.titulo}</span>
+              </span>
+              <span class="text-emerald-700 font-black text-xs uppercase shrink-0">Superada ✅</span>
+            </li>
+          `
+        ).join("");
+      }
+    }
+
+    /**
+     * Reiniciar toda la partida
+     */
+    function resetGame() {
+      stopTimerLoop();
+      localStorage.removeItem(STORAGE_KEY);
+      state = {
+        screen: "start",
+        teamNumber: null,
+        startTime: null,
+        endTime: null,
+        currentStageIndex: 0,
+        passwordUnlocked: false,
+        optionOrders: [],
+        selectedAnswers: [null, null, null],
+        validatedStates: [null, null, null],
+        quizPassed: false
+      };
+      els.resetModal.classList.add("hidden");
+      renderApp();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+
+    // Selección directa de Equipo 1..4
+    els.teamButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const teamNum = Number(btn.getAttribute("data-team"));
+        if (![1, 2, 3, 4].includes(teamNum)) return;
+
+        state.teamNumber = teamNum;
+        state.screen = "stage";
+        state.startTime = Date.now();
+        state.endTime = null;
+        state.currentStageIndex = 0;
+        state.passwordUnlocked = false;
+        state.optionOrders = createShuffledOrders();
+        state.selectedAnswers = [null, null, null];
+        state.validatedStates = [null, null, null];
+        state.quizPassed = false;
+
+        saveState();
+        renderApp();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    // Validación de contraseña de prueba física
+    els.passwordForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const entered = normalizeText(els.stagePasswordInput.value);
+      const teamPasswords = PASSWORDS_BY_TEAM[state.teamNumber] || [];
+      const expected = normalizeText(teamPasswords[state.currentStageIndex]);
+
+      if (entered && entered === expected) {
+        els.passwordError.classList.add("hidden");
+        state.passwordUnlocked = true;
+        saveState();
+        renderApp();
+        els.cardQuiz.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        els.passwordError.classList.remove("hidden");
+        els.passwordBox.classList.remove("animate-shake");
+        void els.passwordBox.offsetWidth; // Reiniciar animación
+        els.passwordBox.classList.add("animate-shake");
+        els.stagePasswordInput.focus();
+      }
+    });
+
+    els.btnCheckAnswers.addEventListener("click", handleCheckAnswers);
+    els.btnNextStage.addEventListener("click", handleNextStage);
+
+    // Modal de reinicio
+    els.btnResetTrigger.addEventListener("click", () => {
+      els.resetModal.classList.remove("hidden");
+    });
+
+    els.btnResetCancel.addEventListener("click", () => {
+      els.resetModal.classList.add("hidden");
+    });
+
+    els.btnResetConfirm.addEventListener("click", resetGame);
+
+    // Carga inicial
+    window.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      renderApp();
+    });
+  </script>
+</body>
+</html>
